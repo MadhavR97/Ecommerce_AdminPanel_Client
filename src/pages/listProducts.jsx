@@ -3,33 +3,31 @@ import DashboardLayout from './dashboardLayout'
 import { Link, useNavigate } from 'react-router-dom';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import AddIcon from '@mui/icons-material/Add';
 import { ToastContainer, toast } from 'react-toastify';
 import emptyBox from '../assets/Images/emptyBox.png'
 import { CircularProgress } from '@mui/material';
 import api from '../api/axios';
 
 function ListProducts() {
-
     const API_URL = import.meta.env.VITE_API_URL;
-
     const navigate = useNavigate()
+
     const [products, setProducts] = useState([]);
-    const [length, setLength] = useState(0);
     const [loading, setLoading] = useState(false);
 
     const user = JSON.parse(localStorage.getItem('user'));
+    const isAdmin = user?.role === 'admin';
 
     useEffect(() => {
         const fetchProducts = async () => {
             try {
                 setLoading(true)
                 const response = await api.get(`/products`);
-                setProducts(response.data.products);
-                setLength(response.data.products.length);
+                setProducts(response.data.products || []);
             } catch (error) {
                 console.error('Error fetching products:', error);
-            }
-            finally {
+            } finally {
                 setLoading(false)
             }
         };
@@ -44,151 +42,161 @@ function ListProducts() {
         try {
             await api.delete(`/products/${id}`);
             setProducts(products.filter((product) => product._id !== id));
-            setLength(length - 1);
             toast.success('Product deleted successfully!');
         } catch (error) {
             console.error('Error deleting product:', error);
+            toast.error('Failed to delete product');
         }
     };
 
+    const getCategoryLabel = (category) => {
+        if (category === 'electronics') return 'Electronics'
+        if (category === 'home') return 'Home & Kitchen'
+        if (category === 'fashion') return 'Fashion'
+        if (category === 'books') return 'Books & Stationery'
+        if (category === 'health') return 'Health & Fitness'
+        return 'Other'
+    }
+
+    const getCategoryColor = (category) => {
+        if (category === 'electronics') return 'bg-blue-50 text-blue-700'
+        if (category === 'home') return 'bg-amber-50 text-amber-700'
+        if (category === 'fashion') return 'bg-pink-50 text-pink-700'
+        if (category === 'books') return 'bg-emerald-50 text-emerald-700'
+        if (category === 'health') return 'bg-teal-50 text-teal-700'
+        return 'bg-slate-100 text-slate-700'
+    }
+
     return (
         <DashboardLayout>
-            <div className='bg-white rounded-md shadow w-full p-3 md:p-5 flex justify-between items-center'>
-                <h1 className='font-bold text-[#212121] text-lg md:text-2xl'>Products</h1>
-                <p className='font-bold text-[gray] text-sm'>( {length} {length > 1 ? 'products' : 'product'} )</p>
-            </div>
-            {loading ? (
-                <div className='w-full h-[70vh] flex justify-center items-center bg-white rounded-md shadow mt-3'>
-                    <div className='flex flex-col items-center gap-4'>
-                        <CircularProgress
-                            size={30}
-                            thickness={4}
-                            sx={{
-                                color: 'rgb(94, 53, 177)'
-                            }}
-                        />
-                        <p className='text-gray-600 font-medium'>Loading products...</p>
-                    </div>
-                </div>
-            ) : length > 0 ? (
+            {/* Header Bar */}
+            <div className='bg-white rounded-2xl border border-slate-200 shadow-xs p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4'>
                 <div>
-                    <div className='mt-3 rounded-lg shadow w-full h-[69vh] md:h-[66vh] overflow-y-scroll p-5 bg-white flex flex-col gap-5'>
-                        {products.length > 0 && products.map((product, index) => (
-                            <Link to={`/single-product/${product._id}`} className={`w-full`} key={index}>
-                                <div className="bg-white rounded-xl shadow border border-gray-200 hover:shadow transition-all duration-300 w-full p-5" key={index}>
-                                    <div className="flex flex-col md:flex-row gap-5">
-                                        <div className="md:w-1/4">
-                                            <div className="w-full h-48 md:h-40 bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center p-4">
-                                                <img
-                                                    src={`${API_URL}/${product.image}`}
-                                                    alt={product.productName}
-                                                    className="w-full h-full object-contain"
-                                                />
-                                            </div>
-                                        </div>
+                    <h1 className='font-bold text-slate-900 text-xl sm:text-2xl'>Products</h1>
+                    <p className='text-slate-500 text-sm mt-0.5'>
+                        {products.length} {products.length === 1 ? 'product' : 'products'} in catalog
+                    </p>
+                </div>
 
-                                        <div className="md:w-3/4">
-                                            <div className="flex flex-col h-full">
-                                                <div className="mb-3">
-                                                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-                                                        <div>
-                                                            <h3 className="text-lg font-semibold text-gray-800 mb-1">
-                                                                {product.productName}
-                                                            </h3>
-                                                            <p className="text-sm text-gray-500">
-                                                                {product.manufactureName}
-                                                            </p>
-                                                        </div>
+                {isAdmin && (
+                    <button
+                        onClick={() => navigate('/add-product')}
+                        className='flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#5E35B1] hover:bg-[#4C2899] text-white text-sm font-semibold rounded-xl transition-colors cursor-pointer shadow-sm'
+                    >
+                        <AddIcon fontSize='small' />
+                        Add Product
+                    </button>
+                )}
+            </div>
 
-                                                        <div className="text-right">
-                                                            <p className="text-xl font-bold text-gray-900 text-left">
-                                                                ₹{product.price}
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                </div>
+            {loading ? (
+                <div className='mt-6 bg-white rounded-2xl border border-slate-200 p-16 flex flex-col items-center justify-center gap-3'>
+                    <CircularProgress size={30} sx={{ color: '#5E35B1' }} />
+                    <p className='text-slate-500 text-sm font-medium'>Loading products...</p>
+                </div>
+            ) : products.length > 0 ? (
+                <div className='mt-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5'>
+                    {products.map((product) => (
+                        <Link
+                            to={`/single-product/${product._id}`}
+                            key={product._id}
+                            className='group bg-white rounded-2xl border border-slate-200 shadow-xs hover:border-[#5E35B1]/40 hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col'
+                        >
+                            {/* Product Image */}
+                            <div className='h-52 bg-slate-50 p-5 flex items-center justify-center border-b border-slate-100'>
+                                <img
+                                    src={`${API_URL}/${product.image}`}
+                                    alt={product.productName}
+                                    className='w-full h-full object-contain group-hover:scale-105 transition-transform duration-300'
+                                />
+                            </div>
 
-                                                <div className="mb-3">
-                                                    <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${product.category === 'electronics' ? 'bg-blue-100 text-blue-700' :
-                                                        product.category === 'home' ? 'bg-amber-100 text-amber-700' :
-                                                            product.category === 'fashion' ? 'bg-pink-100 text-pink-700' :
-                                                                product.category === 'books' ? 'bg-green-100 text-green-700' :
-                                                                    product.category === 'health' ? 'bg-emerald-100 text-emerald-700' :
-                                                                        'bg-gray-100 text-gray-700'
-                                                        }`}>
-                                                        {product.category === 'electronics' ? 'Electronics' :
-                                                            product.category === 'home' ? 'Home & Kitchen' :
-                                                                product.category === 'fashion' ? 'Fashion' :
-                                                                    product.category === 'books' ? 'Books & Stationery' :
-                                                                        product.category === 'health' ? 'Health & Fitness' : 'Other'}
-                                                    </span>
-                                                </div>
+                            {/* Product Details */}
+                            <div className='p-5 flex-1 flex flex-col'>
+                                <div className='flex items-center justify-between gap-2 mb-2'>
+                                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${getCategoryColor(product.category)}`}>
+                                        {getCategoryLabel(product.category)}
+                                    </span>
 
-                                                <div className="mb-4 flex-1">
-                                                    <p className="text-gray-600 text-sm leading-relaxed line-clamp-2">
-                                                        {product.description}
-                                                    </p>
-                                                </div>
-
-                                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-gray-100">
-                                                    <div>
-                                                        {product.stock === 'in_stock' ? (
-                                                            <div className="flex items-center gap-2">
-                                                                <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                                                                <span className="text-sm font-medium text-green-600">In Stock</span>
-                                                            </div>
-                                                        ) : product.stock === 'unavailable' ? (
-                                                            <div className="flex items-center gap-2">
-                                                                <div className="w-2 h-2 rounded-full bg-red-500"></div>
-                                                                <span className="text-sm font-medium text-red-600">Unavailable</span>
-                                                            </div>
-                                                        ) : (
-                                                            <div className="flex items-center gap-2">
-                                                                <div className="w-2 h-2 rounded-full bg-amber-500"></div>
-                                                                <span className="text-sm font-medium text-amber-600">To be announced</span>
-                                                            </div>
-                                                        )}
-                                                    </div>
-
-                                                    {user.role == 'admin' && (
-                                                        <div className="flex gap-2">
-                                                            <button
-                                                                onClick={(e) => {
-                                                                    e.stopPropagation();
-                                                                    e.preventDefault();
-                                                                    navigate(`/edit-product/${product._id}`)
-                                                                }}
-                                                                className="px-4 py-2 bg-white hover:bg-blue-50 text-blue-600 text-sm font-medium rounded-lg border border-blue-200 transition-colors duration-200 flex items-center gap-2 cursor-pointer hover:border-blue-300"
-                                                            >
-                                                                <EditIcon className="w-4 h-4" />
-                                                                Edit
-                                                            </button>
-
-                                                            <button
-                                                                onClick={(e) => handleDelete(product._id, e)}
-                                                                className="px-4 py-2 bg-white hover:bg-red-50 text-red-600 text-sm font-medium rounded-lg border border-red-200 transition-colors duration-200 flex items-center gap-2 cursor-pointer hover:border-red-300"
-                                                            >
-                                                                <DeleteIcon className="w-4 h-4" />
-                                                                Delete
-                                                            </button>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                                    {product.stock === 'in_stock' ? (
+                                        <span className='inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600'>
+                                            <span className='w-1.5 h-1.5 rounded-full bg-emerald-500'></span>
+                                            In Stock
+                                        </span>
+                                    ) : product.stock === 'unavailable' ? (
+                                        <span className='inline-flex items-center gap-1.5 text-xs font-semibold text-red-600'>
+                                            <span className='w-1.5 h-1.5 rounded-full bg-red-500'></span>
+                                            Unavailable
+                                        </span>
+                                    ) : (
+                                        <span className='inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600'>
+                                            <span className='w-1.5 h-1.5 rounded-full bg-amber-500'></span>
+                                            TBA
+                                        </span>
+                                    )}
                                 </div>
-                            </Link>
-                        ))}
-                    </div>
+
+                                <h3 className='text-base font-bold text-slate-900 line-clamp-1'>
+                                    {product.productName}
+                                </h3>
+                                <p className='text-xs text-slate-500 mt-0.5'>
+                                    {product.manufactureName}
+                                </p>
+
+                                <p className='text-slate-600 text-xs leading-relaxed line-clamp-2 mt-3 flex-1'>
+                                    {product.description}
+                                </p>
+
+                                <div className='flex items-center justify-between pt-4 mt-4 border-t border-slate-100'>
+                                    <p className='text-xl font-bold text-slate-900'>
+                                        ₹{product.price}
+                                    </p>
+
+                                    {isAdmin && (
+                                        <div className='flex items-center gap-2'>
+                                            <button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    e.preventDefault();
+                                                    navigate(`/edit-product/${product._id}`)
+                                                }}
+                                                className='p-2 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg transition-colors cursor-pointer'
+                                                title="Edit product"
+                                            >
+                                                <EditIcon sx={{ fontSize: 18 }} />
+                                            </button>
+                                            <button
+                                                onClick={(e) => handleDelete(product._id, e)}
+                                                className='p-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg transition-colors cursor-pointer'
+                                                title="Delete product"
+                                            >
+                                                <DeleteIcon sx={{ fontSize: 18 }} />
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </Link>
+                    ))}
                 </div>
             ) : (
-                <div className='w-full h-full bg-white shadow p-5 rounded-md flex justify-center items-center flex-col gap-5'>
-                    <img src={emptyBox} alt="Empty Box" className='w-[100px]' />
-                    <h1 className='font-bold text-[#212121] text-[1.3rem]'>No products found</h1>
-                    <button className='border px-5 py-2 rounded-md cursor-pointer bg-[rgb(94,53,177)] text-white hover:bg-[rgb(237,231,246)] hover:text-[rgb(94,53,177)] hover:border-[rgb(94,53,177)]' onClick={() => navigate('/add-product')}>Add Product</button>
+                <div className='mt-6 bg-white rounded-2xl border border-slate-200 p-14 flex flex-col items-center justify-center gap-4 text-center'>
+                    <img src={emptyBox} alt="Empty Box" className='w-24 opacity-90' />
+                    <div>
+                        <h2 className='font-bold text-slate-900 text-lg'>No products found</h2>
+                        <p className='text-sm text-slate-500 mt-1'>Start building your catalog by adding a product.</p>
+                    </div>
+                    {isAdmin && (
+                        <button
+                            className='px-5 py-2.5 rounded-xl cursor-pointer bg-[#5E35B1] text-white text-sm font-semibold hover:bg-[#4C2899] transition-colors'
+                            onClick={() => navigate('/add-product')}
+                        >
+                            Add Product
+                        </button>
+                    )}
                 </div>
             )}
+
             <ToastContainer />
         </DashboardLayout>
     )

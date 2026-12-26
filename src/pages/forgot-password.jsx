@@ -6,9 +6,7 @@ import { TextField } from '@mui/material';
 import { toast, ToastContainer } from 'react-toastify';
 
 function ForgotPassword() {
-
     const API_URL = import.meta.env.VITE_API_URL;
-
     const navigate = useNavigate()
     const [email, setEmail] = useState('')
 
@@ -17,13 +15,10 @@ function ForgotPassword() {
 
         try {
             const res = await axios.post(`${API_URL}/forgotPassword`, { email });
-
             toast.success(res.data.message);
 
             if (res.data.success) {
-                navigate('/otp-verification', {
-                    state: { email }
-                });
+                navigate('/otp-verification', { state: { email } });
             }
         } catch (error) {
             toast.error(error.response?.data?.message || 'Something went wrong');
@@ -31,50 +26,43 @@ function ForgotPassword() {
     };
 
     return (
-        <div className='w-full h-screen bg-[#EEF2F6] flex items-center justify-center p-5'>
-            <div className='p-8 rounded-2xl bg-white w-full max-w-md shadow border border-gray-100'>
-                <div className='flex justify-center items-start mb-6'>
-                    <img
-                        src={logo}
-                        alt="Logo"
-                        className='w-20'
-                    />
+        <div className='min-h-screen w-full bg-[#F6F7FB] flex items-center justify-center p-4'>
+            <div className='p-7 sm:p-9 rounded-2xl bg-white w-full max-w-md shadow-sm border border-slate-200'>
+                <div className='flex justify-center mb-6'>
+                    <img src={logo} alt="Logo" className='h-9' />
                 </div>
 
-                <div className='text-center mb-8'>
-                    <h1 className='text-xl md:text-2xl font-bold text-gray-800 mb-2'>Forgot Password?</h1>
-                    <p className='text-gray-600 text-sm leading-relaxed'>
-                        Enter your email address below and we'll send you otp to reset your password.
+                <div className='text-center mb-7'>
+                    <h1 className='text-2xl font-bold text-slate-900 mb-1.5'>Forgot Password?</h1>
+                    <p className='text-slate-500 text-sm leading-relaxed'>
+                        Enter your email address and we'll send you an OTP to reset your password.
                     </p>
                 </div>
 
-                <form className='space-y-6' onSubmit={handleSubmit}>
-                    <div className='space-y-2'>
-                        <TextField label="Email Address" variant="outlined" fullWidth
-                            sx={{
-                                "& .MuiOutlinedInput-root": {
-                                    borderRadius: '5px',
-                                    height: 50,
-                                }
-                            }}
-                            name='email'
-                            value={email}
-                            onChange={(e) => { setEmail(e.target.value) }}
-                        />
-                    </div>
+                <form className='space-y-5' onSubmit={handleSubmit}>
+                    <TextField
+                        label="Email Address"
+                        variant="outlined"
+                        size="small"
+                        fullWidth
+                        name='email'
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        sx={{ "& .MuiOutlinedInput-root": { borderRadius: '10px' } }}
+                    />
 
                     <button
                         type='submit'
-                        className='w-full bg-[rgb(94,53,177)] hover:bg-[rgb(81,45,150)] text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[rgb(94,53,177)] focus:ring-opacity-50 cursor-pointer'
+                        className='w-full bg-[#5E35B1] hover:bg-[#4C2899] text-white text-sm font-semibold py-2.5 px-4 rounded-xl transition-colors cursor-pointer shadow-sm'
                     >
                         Send OTP
                     </button>
 
-                    <div className='text-center pt-2'>
+                    <div className='text-center pt-1'>
                         <button
                             type='button'
                             onClick={() => navigate('/')}
-                            className='text-sm text-gray-500 hover:text-gray-700 transition-colors duration-200 cursor-pointer'
+                            className='text-sm text-slate-500 hover:text-[#5E35B1] font-medium transition-colors cursor-pointer'
                         >
                             ← Back to Sign In
                         </button>

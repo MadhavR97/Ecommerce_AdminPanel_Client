@@ -3,18 +3,20 @@ import Sidebar from '../components/sidebar'
 import Header from '../components/header'
 
 function DashboardLayout({ children }) {
-    const [toggleSidebar, setToggleSidebar] = useState(false)
+    const [toggleSidebar, setToggleSidebar] = useState(true)
 
     return (
-        <div className='w-full h-screen flex'>
+        <div className='w-full h-screen flex bg-[#F6F7FB] overflow-hidden'>
             <Sidebar toggleSidebar={toggleSidebar} setToggleSidebar={setToggleSidebar} />
 
-            <div className={`flex flex-col ${toggleSidebar ? 'md:w-[70%] lg:w-[80%] xl:w-[85%]' : 'md:w-[90%] lg:w-[95%]'} w-full h-full duration-300`}>
+            <div className='flex flex-col flex-1 min-w-0 h-full transition-all duration-300'>
                 <Header toggleSidebar={toggleSidebar} setToggleSidebar={setToggleSidebar} />
 
-                <div className='w-full h-[85vh] p-4 md:p-6 bg-white overflow-y-scroll flex-1'>
-                    {children}
-                </div>
+                <main className='flex-1 w-full overflow-y-auto p-4 sm:p-6 lg:p-8'>
+                    <div className='max-w-7xl mx-auto w-full'>
+                        {children}
+                    </div>
+                </main>
             </div>
         </div>
     )

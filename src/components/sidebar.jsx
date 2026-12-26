@@ -2,183 +2,190 @@ import React, { useState } from 'react'
 import logo from '../assets/Images/logolight.svg'
 import logoIcon from '../assets/Images/LogoIcon.svg'
 import SpeedIcon from '@mui/icons-material/Speed';
-import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
-import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp';
-import { Divider, Collapse } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
+import PeopleIcon from '@mui/icons-material/People';
+import Inventory2Icon from '@mui/icons-material/Inventory2';
+import AddBoxIcon from '@mui/icons-material/AddBox';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import CloseIcon from '@mui/icons-material/Close';
-import PeopleIcon from '@mui/icons-material/People';
-import ProductIcon from '../assets/Images/product-icon.svg'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
+import { Collapse } from '@mui/material';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 function Sidebar({ toggleSidebar, setToggleSidebar }) {
-
     const navigate = useNavigate()
-    const [expanded, setExpanded] = useState(true);
+    const location = useLocation()
+    const [productExpanded, setProductExpanded] = useState(true)
 
     const user = JSON.parse(localStorage.getItem("user"))
+    const isAdmin = user?.role === 'admin'
 
-    return (
-        <>
-            {/* Desktop Device */}
-            <div className={`h-full duration-300 bg-[#212121] overflow-y-scroll hidden md:block rounded-tr-4xl rounded-br-4xl ${toggleSidebar ? 'w-[30%] lg:w-[20%] xl:w-[15%] duration-300' : 'w-[10%] lg:w-[5%]'}`} onMouseEnter={()=>{setToggleSidebar(true)}}>
-                <div className='w-full px-5 py-8 mb-5'>
-                    <div className="relative h-8">
-                        <img src={logo} alt="Logo" className={`ml-1 absolute transition-opacity duration-200 ${toggleSidebar ? 'opacity-100' : 'opacity-0'}`} />
-                        <img src={logoIcon} alt="Logo" className={`w-[26px] ml-1 absolute transition-opacity duration-200 ${toggleSidebar ? 'opacity-0' : 'opacity-100'}`} />
-                    </div>
-                </div>
+    // Helper to check if a route is currently active
+    const isActive = (path) => location.pathname === path
 
-                <div className={`p-5`}>
-                    <div className='flex pl-2 text-white'>
-                        <SpeedIcon className='group-hover:text-[rgb(94,53,177)]' />
-                        <p className={`font-[600] ml-3 whitespace-nowrap ${toggleSidebar ? 'truncate w-full duration-300' : 'invisible'}`}>Dashboard</p>
-                    </div>
+    const navItemClass = (active) =>
+        `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium cursor-pointer transition-all duration-200 ${
+            active
+                ? 'bg-[#5E35B1] text-white shadow-sm shadow-purple-900/30'
+                : 'text-slate-300 hover:bg-white/10 hover:text-white'
+        }`
 
-                    <Collapse in={toggleSidebar} timeout="auto">
-                        <div className={`flex items-center mt-4 py-3 rounded-md px-2 text-[gray] cursor-pointer group hover:bg-[rgb(94,53,177)] hover:border-[#3c1d7c] ${toggleSidebar ? 'visible' : 'invisible'}`} onClick={() => { navigate('/dashboard') }}>
-                            <p className={`ml-3 min-w-0 group-hover:text-white whitespace-nowrap ${toggleSidebar ? 'truncate w-full block duration-300' : 'invisible'}`}>Default</p>
-                        </div>
-                    </Collapse>
-                </div>
+    const handleNavigate = (path) => {
+        navigate(path)
+        // Close sidebar automatically on small screens after navigating
+        if (window.innerWidth < 768) {
+            setToggleSidebar(false)
+        }
+    }
 
-                <div className='px-5'>
-                    <Divider className='bg-[gray]' />
-                </div>
-
-                {user.role == 'admin' && (
-                    <div className={`p-5`}>
-                        <div className='flex pl-2 text-white'>
-                            <PeopleIcon className='group-hover:text-[rgb(94,53,177)]' />
-                            <p className={`font-[600] ml-3 whitespace-nowrap ${toggleSidebar ? 'truncate w-full duration-300' : 'invisible'}`}>User Management</p>
-                        </div>
-
-                        <Collapse in={toggleSidebar} timeout="auto">
-                            <div className={`flex items-center mt-4 py-3 rounded-md px-2 text-[gray] cursor-pointer group hover:bg-[rgb(94,53,177)] hover:border-[#3c1d7c] ${toggleSidebar ? 'visible' : 'invisible'}`} onClick={() => { navigate('/user-management') }}>
-                                <p className={`ml-3 min-w-0 group-hover:text-white whitespace-nowrap ${toggleSidebar ? 'truncate w-full block duration-300' : 'invisible'}`}>Users</p>
-                            </div>
-                        </Collapse>
-                    </div>
+    const renderNavLinks = (isExpanded) => (
+        <div className='flex flex-col gap-6 px-3 py-4'>
+            {/* Main Section */}
+            <div>
+                {isExpanded && (
+                    <p className='px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400'>
+                        Overview
+                    </p>
                 )}
-
-                <div className='px-5'>
-                    <Divider className='bg-[gray]' />
-                </div>
-
-                <div className={`p-5`}>
-                    <div className='flex cursor-pointer pl-2 text-white' onClick={() => setExpanded(!expanded)}>
-                        <img src={ProductIcon} className='w-6' />
-                        <p className={`font-[600] ml-3 whitespace-nowrap ${toggleSidebar ? 'truncate w-full duration-300' : 'invisible'}`}>Product</p>
-                        <div className='ml-auto'>
-                            {expanded ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
-                        </div>
-                    </div>
-                    <Collapse in={toggleSidebar ? expanded : !expanded} timeout="auto">
-                        <div>
-                            {user.role == 'admin' && (
-                                <div className={`flex items-center mt-4 py-3 rounded-md px-2 text-[gray] cursor-pointer group hover:bg-[rgb(94,53,177)] hover:border-[rgb(94,53,177)] ${toggleSidebar ? 'visible' : 'invisible'}`} onClick={() => { navigate('/add-product') }}>
-                                    <p className={`ml-3 min-w-0 group-hover:text-white whitespace-nowrap ${toggleSidebar ? 'truncate w-full block duration-300' : 'invisible'}`}>Add Products</p>
-                                </div>
-                            )}
-                            <div className={`flex items-center py-3 ${user.role != 'admin' && 'mt-4'} rounded-md px-2 text-[gray] cursor-pointer group hover:bg-[rgb(94,53,177)] hover:border-[rgb(94,53,177)] ${toggleSidebar ? 'visible' : 'invisible'}`} onClick={() => { navigate('/list-product') }}>
-                                <p className={`ml-3 min-w-0 group-hover:text-white whitespace-nowrap ${toggleSidebar ? 'truncate w-full block duration-300' : 'invisible'}`}>List Products</p>
-                            </div>
-                        </div>
-                    </Collapse>
-                </div>
-
-                <div className='px-5'>
-                    <Divider className='bg-[gray]' />
-                </div>
-
-                <div className={`p-5`}>
-                    <div className='flex cursor-pointer pl-2 text-white'>
-                        <ShoppingCartIcon />
-                        <p className={`font-[600] ml-3 whitespace-nowrap ${toggleSidebar ? 'truncate w-full duration-300' : 'invisible'}`}>Orders</p>
-                    </div>
-                    <div className={`flex items-center mt-4 py-3 rounded-md px-2 text-[gray] cursor-pointer group hover:bg-[rgb(94,53,177)] hover:border-[rgb(94,53,177)] ${toggleSidebar ? 'visible' : 'invisible'}`} onClick={() => { navigate('/cart') }}>
-                        <p className={`ml-3 min-w-0 group-hover:text-white whitespace-nowrap ${toggleSidebar ? 'truncate w-full block duration-300' : 'invisible'}`}>Cart</p>
-                    </div>
+                <div className={navItemClass(isActive('/dashboard'))} onClick={() => handleNavigate('/dashboard')}>
+                    <SpeedIcon fontSize='small' />
+                    {isExpanded && <span className='truncate'>Dashboard</span>}
                 </div>
             </div>
 
-            {/* Mobile Device */}
-            <div className={`w-[70%] h-full overflow-y-scroll duration-300 bg-[#212121] block md:hidden rounded-tr-2xl rounded-br-2xl absolute z-50 ${!toggleSidebar ? 'left-[0]' : 'left-[-70%]'}`}>
-                <div className='w-full px-5 py-8 mb-5 flex justify-between items-center'>
-                    <img src={logo} alt="Logo" />
-                    <CloseIcon className='text-white cursor-pointer' onClick={() => { setToggleSidebar(true) }} />
-                </div>
-
-                <div className={`p-5`}>
-                    <div className='flex pl-1 text-white'>
-                        <SpeedIcon className='group-hover:text-[rgb(94,53,177)]' />
-                        <p className={`font-[600] ml-3`}>Dashboard</p>
-                    </div>
-
-                    <div className="flex items-center mt-4 py-3 rounded-md px-2 text-[gray] cursor-pointer group hover:bg-[rgb(94,53,177)] hover:border-[#3c1d7c]" onClick={() => { navigate('/dashboard') }}>
-                        <p className={`ml-3 min-w-0 group-hover:text-white`}>Default</p>
+            {/* Admin Management */}
+            {isAdmin && (
+                <div>
+                    {isExpanded && (
+                        <p className='px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400'>
+                            Management
+                        </p>
+                    )}
+                    <div className={navItemClass(isActive('/user-management'))} onClick={() => handleNavigate('/user-management')}>
+                        <PeopleIcon fontSize='small' />
+                        {isExpanded && <span className='truncate'>Users</span>}
                     </div>
                 </div>
+            )}
 
-                <div className='px-5'>
-                    <Divider className='bg-[gray]' />
-                </div>
-
-                {user.role == 'admin' && (
-                    <div className={`p-5`}>
-                        <div className='flex pl-1 text-white'>
-                            <PeopleIcon className='group-hover:text-[rgb(94,53,177)]' />
-                            <p className={`font-[600] ml-3`}>User Management</p>
-                        </div>
-
-                        <div className="flex items-center mt-4 py-3 rounded-md px-2 text-[gray] cursor-pointer group hover:bg-[rgb(94,53,177)] hover:border-[#3c1d7c]" onClick={() => { navigate('/user-management') }}>
-                            <p className={`ml-3 min-w-0 group-hover:text-white`}>User</p>
-                        </div>
+            {/* Catalog Section */}
+            <div>
+                {isExpanded && (
+                    <div
+                        className='flex items-center justify-between px-3 mb-2 cursor-pointer text-slate-400 hover:text-slate-200'
+                        onClick={() => setProductExpanded(!productExpanded)}
+                    >
+                        <p className='text-[11px] font-semibold uppercase tracking-wider'>Catalog</p>
+                        {productExpanded ? <ExpandLessIcon fontSize='small' /> : <ExpandMoreIcon fontSize='small' />}
                     </div>
                 )}
 
-                <div className='px-5'>
-                    <Divider className='bg-[gray]' />
-                </div>
+                <Collapse in={!isExpanded || productExpanded} timeout="auto">
+                    <div className='flex flex-col gap-1.5'>
+                        <div className={navItemClass(isActive('/list-product'))} onClick={() => handleNavigate('/list-product')}>
+                            <Inventory2Icon fontSize='small' />
+                            {isExpanded && <span className='truncate'>All Products</span>}
+                        </div>
 
-                <div className={`p-5`}>
-                    <div className='flex cursor-pointer pl-1 text-white' onClick={() => setExpanded(!expanded)}>
-                        <img src={ProductIcon} className='w-5' />
-                        <p className={`font-[600] ml-3`}>Product</p>
-                        {toggleSidebar && (
-                            <div className='ml-auto'>
-                                {expanded ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
+                        {isAdmin && (
+                            <div className={navItemClass(isActive('/add-product'))} onClick={() => handleNavigate('/add-product')}>
+                                <AddBoxIcon fontSize='small' />
+                                {isExpanded && <span className='truncate'>Add Product</span>}
                             </div>
                         )}
                     </div>
-                    <Collapse in={!toggleSidebar} timeout="auto">
-                        <div>
-                            {user.role == 'admin' && (
-                                <div className="flex items-center mt-4 py-3 rounded-md px-2 text-[gray] cursor-pointer group hover:bg-[rgb(94,53,177)] hover:border-[rgb(94,53,177)]" onClick={() => { navigate('/add-product') }}>
-                                    <p className={`ml-3 min-w-0 group-hover:text-white`}>Add Products</p>
-                                </div>
-                            )}
-                            <div className={`flex items-center py-3 ${user.role != 'admin' && 'mt-4'} rounded-md px-2 text-[gray] cursor-pointer group hover:bg-[rgb(94,53,177)] hover:border-[rgb(94,53,177)]`} onClick={() => { navigate('/list-product') }}>
-                                <p className={`ml-3 min-w-0 group-hover:text-white`}>List Products</p>
-                            </div>
-                        </div>
-                    </Collapse>
-                </div>
+                </Collapse>
+            </div>
 
-                <div className='px-5'>
-                    <Divider className='bg-[gray]' />
-                </div>
-
-                <div className={`p-5`}>
-                    <div className='flex cursor-pointer pl-1 text-white'>
-                        <ShoppingCartIcon />
-                        <p className={`font-[600] ml-3`}>Orders</p>
-                    </div>
-                    <div className="flex items-center mt-4 py-3 rounded-md px-2 text-[gray] cursor-pointer group hover:bg-[rgb(94,53,177)] hover:border-[rgb(94,53,177)]" onClick={() => { navigate('/cart') }}>
-                        <p className={`ml-3 min-w-0 group-hover:text-white`}>Cart</p>
-                    </div>
+            {/* Orders Section */}
+            <div>
+                {isExpanded && (
+                    <p className='px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400'>
+                        Orders
+                    </p>
+                )}
+                <div className={navItemClass(isActive('/cart'))} onClick={() => handleNavigate('/cart')}>
+                    <ShoppingCartIcon fontSize='small' />
+                    {isExpanded && <span className='truncate'>Shopping Cart</span>}
                 </div>
             </div>
+        </div>
+    )
+
+    return (
+        <>
+            {/* Desktop Sidebar */}
+            <aside
+                className={`hidden md:flex flex-col h-full bg-[#111827] border-r border-slate-800 transition-all duration-300 shrink-0 ${
+                    toggleSidebar ? 'w-64' : 'w-20'
+                }`}
+            >
+                <div className='h-18 px-5 py-5 flex items-center border-b border-slate-800/80'>
+                    {toggleSidebar ? (
+                        <img
+                            src={logo}
+                            alt="Logo"
+                            className='h-8 cursor-pointer'
+                            onClick={() => navigate('/dashboard')}
+                        />
+                    ) : (
+                        <img
+                            src={logoIcon}
+                            alt="Logo"
+                            className='h-8 w-8 mx-auto cursor-pointer'
+                            onClick={() => navigate('/dashboard')}
+                        />
+                    )}
+                </div>
+
+                <div className='flex-1 overflow-y-auto'>
+                    {renderNavLinks(toggleSidebar)}
+                </div>
+
+                {toggleSidebar && user && (
+                    <div className='p-4 border-t border-slate-800/80'>
+                        <div className='rounded-xl bg-white/5 px-3 py-2.5'>
+                            <p className='text-xs text-slate-400'>Signed in as</p>
+                            <p className='text-sm font-semibold text-white truncate'>
+                                {user.firstname} {user.lastname}
+                            </p>
+                            <span className='inline-block mt-1 px-2 py-0.5 text-[10px] font-semibold uppercase rounded-full bg-purple-500/20 text-purple-300'>
+                                {user.role}
+                            </span>
+                        </div>
+                    </div>
+                )}
+            </aside>
+
+            {/* Mobile Backdrop */}
+            {toggleSidebar && (
+                <div
+                    className='fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 md:hidden'
+                    onClick={() => setToggleSidebar(false)}
+                />
+            )}
+
+            {/* Mobile Sidebar Drawer */}
+            <aside
+                className={`fixed top-0 left-0 h-full w-72 bg-[#111827] z-50 flex flex-col md:hidden transition-transform duration-300 shadow-2xl ${
+                    toggleSidebar ? 'translate-x-0' : '-translate-x-full'
+                }`}
+            >
+                <div className='px-5 py-5 flex items-center justify-between border-b border-slate-800'>
+                    <img src={logo} alt="Logo" className='h-8' />
+                    <button
+                        onClick={() => setToggleSidebar(false)}
+                        className='p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer'
+                        aria-label="Close sidebar"
+                    >
+                        <CloseIcon fontSize='small' />
+                    </button>
+                </div>
+
+                <div className='flex-1 overflow-y-auto'>
+                    {renderNavLinks(true)}
+                </div>
+            </aside>
         </>
     )
 }
