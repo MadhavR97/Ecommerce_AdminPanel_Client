@@ -86,7 +86,13 @@ function Login() {
                 navigate('/dashboard')
             }, 1200);
         } catch (error) {
-            toast.error(error.response?.data?.message || 'Login failed');
+            if (error.response?.data?.message) {
+                toast.error(error.response.data.message);
+            } else if (error.request) {
+                toast.error('Cannot connect to server. Please try again later.');
+            } else {
+                toast.error('Login failed. Please try again.');
+            }
         }
     };
 

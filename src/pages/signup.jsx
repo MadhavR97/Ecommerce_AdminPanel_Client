@@ -40,7 +40,13 @@ function Signup() {
                 navigate("/");
             }, 2000);
         } catch (error) {
-            toast.error(error.response?.data?.message || 'Signup failed');
+            if (error.response?.data?.message) {
+                toast.error(error.response.data.message);
+            } else if (error.request) {
+                toast.error('Cannot connect to server. Please try again later.');
+            } else {
+                toast.error('Signup failed. Please try again.');
+            }
         }
     };
 
