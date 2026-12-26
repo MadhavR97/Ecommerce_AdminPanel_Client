@@ -13,7 +13,7 @@ function AiAssistant() {
     const [prompt, setPrompt] = useState('')
     const [messages, setMessages] = useState([])
     const [loading, setLoading] = useState(false)
-    const [model, setModel] = useState('openai/gpt-4o-mini')
+    const [model, setModel] = useState('openrouter/free');
 
     const handleSubmitAI = async () => {
         if (!prompt.trim()) return
@@ -47,7 +47,7 @@ function AiAssistant() {
     const handleClearChat = () => {
         setMessages([])
         setPrompt('')
-        setModel('openai/gpt-4o-mini')
+        setModel('openrouter/free')
         setLoading(false)
     }
 
@@ -129,34 +129,125 @@ function AiAssistant() {
                             />
 
                             <div className="flex items-center w-full sm:w-auto gap-2">
-                                <FormControl size="small" sx={{ width: { xs: '100%', sm: '180px' } }}>
+                                <FormControl
+                                    size="small"
+                                    sx={{ width: { xs: '100%', sm: '190px' } }}
+                                >
                                     <Select
-                                        key={model}
                                         value={model}
-                                        onChange={(e) => { setModel(e.target.value) }}
+                                        onChange={(e) => setModel(e.target.value)}
+                                        IconComponent={() => null}
+                                        renderValue={() => (
+                                            <span style={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '9px',
+                                                width: '100%',
+                                                fontSize: '12px',
+                                                fontWeight: 600
+                                            }}>
+                                                <span style={{
+                                                    width: '7px',
+                                                    height: '7px',
+                                                    borderRadius: '50%',
+                                                    background: '#34d399',
+                                                    boxShadow: '0 0 8px #34d399'
+                                                }} />
+
+                                                <span>Auto (Free Models)</span>
+
+                                                <span style={{
+                                                    marginLeft: 'auto',
+                                                    fontSize: '9px',
+                                                    color: '#c4b5fd',
+                                                    background: 'rgba(139,92,246,0.15)',
+                                                    padding: '3px 7px',
+                                                    borderRadius: '20px'
+                                                }}>
+                                                    FREE
+                                                </span>
+                                            </span>
+                                        )}
+                                        MenuProps={{
+                                            PaperProps: {
+                                                sx: {
+                                                    mt: 1,
+                                                    backgroundColor: '#151d2e',
+                                                    color: '#f9fafb',
+                                                    border: '1px solid rgba(139,92,246,0.3)',
+                                                    borderRadius: '14px',
+                                                    boxShadow: '0 12px 35px rgba(0,0,0,0.45)',
+                                                    '& .MuiMenuItem-root': {
+                                                        fontSize: '12px',
+                                                        padding: '12px 16px',
+                                                        borderRadius: '9px',
+                                                        margin: '4px',
+                                                    },
+                                                    '& .MuiMenuItem-root:hover': {
+                                                        backgroundColor: 'rgba(139,92,246,0.15)',
+                                                    },
+                                                    '& .MuiMenuItem-root.Mui-selected': {
+                                                        backgroundColor: 'rgba(139,92,246,0.22)',
+                                                        color: '#c4b5fd',
+                                                    },
+                                                    '& .MuiMenuItem-root.Mui-selected:hover': {
+                                                        backgroundColor: 'rgba(139,92,246,0.3)',
+                                                    }
+                                                }
+                                            },
+                                            MenuListProps: {
+                                                sx: { padding: '6px' }
+                                            }
+                                        }}
                                         sx={{
-                                            height: "36px",
-                                            fontSize: { xs: "11px", sm: "12px" },
-                                            borderRadius: "999px",
-                                            width: "100%",
-                                            backgroundColor: "#2d2d2d",
-                                            color: "white",
-                                            "& .MuiSelect-icon": {
-                                                color: "white"
+                                            height: '42px',
+                                            borderRadius: '50px',
+                                            backgroundColor: '#202b3e',
+                                            color: '#ffffff',
+                                            transition: 'all 0.25s ease',
+
+                                            '& .MuiOutlinedInput-notchedOutline': {
+                                                borderColor: 'rgba(148,163,184,0.2)',
                                             },
-                                            "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                                                border: "none",
+
+                                            '&:hover .MuiOutlinedInput-notchedOutline': {
+                                                borderColor: '#8b5cf6',
                                             },
-                                            "& .MuiOutlinedInput-notchedOutline": {
-                                                border: "none",
+
+                                            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                                                borderColor: '#a78bfa',
+                                                borderWidth: '1px',
+                                            },
+
+                                            '& .MuiSelect-select': {
+                                                padding: '9px 14px',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                            },
+
+                                            '& .MuiSelect-icon': {
+                                                color: '#c4b5fd',
+                                                right: '10px',
                                             }
                                         }}
                                     >
-                                        <MenuItem className='whiteSpace-nowrap text-white bg-gray-800 hover:bg-gray-700' value="openai/gpt-4o-mini">openai/gpt-4o-mini</MenuItem>
-                                        <MenuItem className='whiteSpace-nowrap text-white bg-gray-800 hover:bg-gray-700' value="deepseek/deepseek-chat">deepseek/deepseek-chat</MenuItem>
-                                        <MenuItem className='whiteSpace-nowrap text-white bg-gray-800 hover:bg-gray-700' value="anthropic/claude-3-haiku">anthropic/claude-3-haiku</MenuItem>
-                                        <MenuItem className='whiteSpace-nowrap text-white bg-gray-800 hover:bg-gray-700' value="meta-llama/llama-3.3-70b-instruct">meta-llama/llama-3.3-70b-instruct</MenuItem>
-                                        <MenuItem className='whiteSpace-nowrap text-white bg-gray-800 hover:bg-gray-700' value="mistralai/mistral-7b-instruct">mistralai/mistral-7b-instruct</MenuItem>
+                                        <MenuItem value="openrouter/free">
+                                            <span style={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'space-between',
+                                                width: '100%'
+                                            }}>
+                                                Auto (Free Models)
+
+                                                <span style={{
+                                                    fontSize: '9px',
+                                                    color: '#a78bfa'
+                                                }}>
+                                                    FREE
+                                                </span>
+                                            </span>
+                                        </MenuItem>
                                     </Select>
                                 </FormControl>
 
