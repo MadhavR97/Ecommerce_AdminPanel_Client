@@ -39,7 +39,7 @@ function ForgotPassword() {
                     </p>
                 </div>
 
-                <form className='space-y-5' onSubmit={handleSubmit}>
+                <form className='flex flex-col gap-2' onSubmit={handleSubmit}>
                     <TextField
                         label="Email Address"
                         variant="outlined"

@@ -58,7 +58,7 @@ function ResetPassword() {
                     <p className='text-slate-500 text-sm'>Enter your new password below.</p>
                 </div>
 
-                <form className='space-y-4' onSubmit={handleSubmit}>
+                <form className='flex flex-col gap-2' onSubmit={handleSubmit}>
                     <TextField
                         label="New Password"
                         variant="outlined"
